@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 
 class DistributionTest(unittest.TestCase):
@@ -19,6 +20,12 @@ class DistributionTest(unittest.TestCase):
                 capture_output=False,
             )
             (wheel,) = tmp.glob("*.whl")
+            with ZipFile(wheel) as archive:
+                (notice,) = [p for p in archive.namelist() if p.endswith("/licenses/LICENSE")]
+                self.assertEqual(
+                    archive.read(notice).decode().splitlines(),
+                    Path("LICENSE").read_text(encoding="utf8").splitlines(),
+                )
             self.assertEqual(len(list(tmp.glob("*.tar.gz"))), 1)
             subprocess.run(
                 [

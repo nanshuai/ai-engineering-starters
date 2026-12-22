@@ -19,12 +19,16 @@ def create(name, target):
     if target.exists():
         raise FileExistsError(f"Destination already exists: {target}")
     # HEAD intentionally excludes local secrets, edits, caches and generated artifacts.
+    # A subtree archive omits the root .gitattributes. Keep shell scripts LF on Windows.
     archive = subprocess.check_output(
-        ["git", "archive", "--format=zip", f"HEAD:{source}"], cwd=ROOT
+        ["git", "-c", "core.autocrlf=false", "archive", "--format=zip", f"HEAD:{source}"], cwd=ROOT
     )
+    license_text = subprocess.check_output(["git", "show", "HEAD:LICENSE"], cwd=ROOT)
     target.mkdir(parents=True, exist_ok=False)
     with ZipFile(BytesIO(archive)) as z:
         z.extractall(target)
+    if not (target / "LICENSE").exists():
+        (target / "LICENSE").write_bytes(license_text)
     print(target.resolve())
 
 

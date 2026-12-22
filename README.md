@@ -1,6 +1,6 @@
 # AI Engineering Starters
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [MIT](LICENSE) · [自动检查](https://github.com/nanshuai/ai-engineering-starters/actions/workflows/ci.yml)
 
 12 个可独立复制的 Python 模板，覆盖服务开发、算法训练、AI 应用与数据工程。每个目录自带中文说明、依赖、示例和测试。训练和推理通过文件交换数据，各模板不导入相邻项目，也不需要内部 Python 包。
 
@@ -18,7 +18,7 @@ python -m unittest -v
 python main.py "查询订单 A102"
 ```
 
-第二条命令从当前 Git 提交导出一个干净目录，不包含工作区未提交的改动、数据库、缓存或训练输出。目标路径必须尚不存在。下载 ZIP 的用户直接复制对应模板即可。已有独立环境时可在项目目录用 `python -m pip install -r requirements.txt`。
+第二条命令从当前 Git 提交导出一个干净目录，不包含工作区未提交的改动、数据库、缓存或训练输出。目标路径必须尚不存在。如果下载的是 ZIP，请同时复制模板目录和仓库根目录的 LICENSE。已有独立环境时可在项目目录用 `python -m pip install -r requirements.txt`。
 
 ## 选哪个模板
 
@@ -68,3 +68,17 @@ python main.py "退票和改签" --top-k 2 --vectors ../../training/embedding-tr
 - 默认示例用小型合成数据、模型或回放结果。LLM 请求需要显式启用。不要提交真实凭据、客户数据、会话、模型和评测报告。
 - [TorchServe 上游](https://github.com/pytorch/serve) 已归档，保留该目录用于已有部署。新项目可独立复用模型适配层。
 - 设计依据、适用范围和迁移建议见 [设计笔记](DESIGN.md)。
+
+## 自动检查
+
+[CI 工作流](.github/workflows/ci.yml) 使用只读仓库权限。默认测试使用示例数据，无需配置模型密钥或外部数据库。
+
+- 每次推送或发起、更新 PR 时，先用 Gitleaks 扫描检出的 Git 历史，再运行 Ruff、模板导出检查和 8 个轻量模板的测试。
+- 涉及训练、TorchServe、RAG、导出脚本、验证脚本或工作流的改动，还会在 CPU 上运行 4 个模型模板的测试和三条联调。新分支或找不到比较基准时也会运行全量检查。
+- 手动全量验证可在 GitHub 的 **Actions → CI → Run workflow** 中选择分支。不会自动发布包、模型或部署服务。
+
+**密钥处理**　CI 在推送后运行，无法阻止密钥进入 Git。安装 Gitleaks 后可在提交前运行 `gitleaks git --staged --redact=100`。遇到真实泄露，先撤销或轮换密钥，再清理受影响的提交。仅删除最新版本中的值无法清除历史。
+
+## 许可证
+
+本仓库的原创代码采用 [MIT 许可证](LICENSE)。`starter.py` 会把许可证一并导出。分发副本或包含本项目实质性部分的代码时，请保留版权和许可声明。第三方依赖、外部模型及数据集按其各自的条款使用。

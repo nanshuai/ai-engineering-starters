@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Secrets, lint and quick tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      models: ${{ steps.scope.outputs.models }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan Git history with Gitleaks
+        env:
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "$SHA256  $archive" | sha256sum --check -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --log-opts="--all HEAD" --redact=100 --verbose --no-banner .
+
+      - name: Decide whether to run CPU integrations
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Manual runs and new branches have no usable base. Test everything in that case.
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null && \
+             git diff --quiet "$BASE" HEAD -- training/ services/torchserve-starter/ \
+               ai-apps/rag-starter/ verify.py starter.py .github/workflows/; then
+            echo "models=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "models=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: '**/requirements*.txt'
+
+      - name: Check formatting, lint and template exports
+        run: |
+          python -m pip install ruff==0.17.8
+          ruff format --check .
+          ruff check .
+          python -m unittest -v test_starter
+
+      - name: Test services, AI applications and data tools
+        run: |
+          python -m pip install \
+            -r services/fastapi-starter/requirements.txt \
+            -r services/celery-starter/requirements.txt \
+            -r services/mcp-server-starter/requirements.txt \
+            -r ai-apps/agent-starter/requirements.txt \
+            -r ai-apps/rag-starter/requirements.txt \
+            -r ai-apps/llm-evaluation-starter/requirements.txt \
+            -r data-engineering/data-pipeline-starter/requirements.txt \
+            -r data-engineering/python-package-starter/requirements.txt
+          python -m pip check
+          python verify.py agent celery data-pipeline fastapi llm-evaluation mcp-server python-package rag
+
+  models:
+    name: CPU training, inference and retrieval
+    needs: checks
+    if: needs.checks.outputs.models == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: |
+            training/*/requirements.txt
+            services/torchserve-starter/requirements-cpu.txt
+            ai-apps/rag-starter/requirements*.txt
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install \
+            -r training/bert-training-starter/requirements.txt \
+            -r training/embedding-training-starter/requirements.txt \
+            -r training/reranker-training-starter/requirements.txt \
+            -r services/torchserve-starter/requirements-cpu.txt \
+            -r ai-apps/rag-starter/requirements-rerank.txt
+          python -m pip check
+      - name: Test model templates and all three integrations
+        run: python verify.py bert-training embedding-training reranker-training torchserve --integration

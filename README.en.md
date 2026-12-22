@@ -1,6 +1,6 @@
 # AI Engineering Starters
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · **English** · [MIT](LICENSE) · [CI runs](https://github.com/nanshuai/ai-engineering-starters/actions/workflows/ci.yml)
 
 Start a Python project from one of 12 standalone templates for services, model training, AI applications, and data engineering. Each template has its own dependencies, tests, and sample data or demo. You can export a single template and run it outside this repository.
 
@@ -20,7 +20,7 @@ python -m unittest -v
 python main.py "Where is order A102?"
 ```
 
-The first command lists the available templates. The second exports the selected directory from the current Git commit, leaving uncommitted edits behind. If you downloaded a ZIP, copy [the agent directory](ai-apps/agent-starter/) instead. If you already have a virtual environment, replace both Conda commands with `python -m pip install -r requirements.txt`.
+The first command lists the available templates. The second exports the selected directory from the current Git commit, leaving uncommitted edits behind. If you downloaded a ZIP, copy [the agent directory](ai-apps/agent-starter/) and the root LICENSE file together. If you already have a virtual environment, replace both Conda commands with `python -m pip install -r requirements.txt`.
 
 Look for a `tool` event naming `lookup_order`, followed by an `answer` event containing `已发货` (“shipped”). The demo uses a local order catalog. To change the lookup behavior, edit [tools_registry.py](ai-apps/agent-starter/tools_registry.py).
 
@@ -116,3 +116,17 @@ The verification script uses the current Python interpreter by default. To use s
 - The demo datasets exercise the code paths. Evaluate models on your own held-out data before using them in a product.
 
 See the [design notes](DESIGN.md) for architectural decisions and upstream references (in Chinese).
+
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) uses read-only repository permissions and local examples. It needs no model API keys or external databases.
+
+- Pushes and pull requests trigger a Gitleaks scan of the checked-out Git history, Ruff checks, export checks, and tests for eight lightweight templates.
+- Changes to training, TorchServe, RAG, the export or verification scripts, or the workflows also trigger CPU tests for four model templates and all three integrations. New branches and runs without a usable comparison commit get the full suite.
+- To run everything manually, choose **Actions → CI → Run workflow** on GitHub. CI does not publish packages, upload models, or deploy services.
+
+**Secrets.** CI runs after a push. To check staged changes before committing, install Gitleaks and run `gitleaks git --staged --redact=100`. If a real credential enters Git, revoke or rotate it first, then clean up the affected commits. Deleting the current value leaves it in the history.
+
+## License
+
+Original code in this repository is available under the [MIT License](LICENSE). The export command includes a copy of the license in each project. Keep the copyright and permission notices when distributing copies or substantial portions of the code. Third-party dependencies, external models, and datasets retain their own terms.
