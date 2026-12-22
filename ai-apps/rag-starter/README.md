@@ -17,3 +17,12 @@ python main.py "如何申请退票" --live
 ### 接入模型
 
 默认离线。在线模式需要 LLM_BASE_URL（包含 API 前缀，例如 http://127.0.0.1:8000/v1）及 LLM_MODEL，按需注入 LLM_API_KEY。chat.py 调用兼容 Chat Completions 的 /chat/completions 路径。请勿提交密钥、会话库或包含业务数据的报告。
+
+## 可选的第二阶段重排
+
+```powershell
+python -m pip install -r requirements-rerank.txt
+python main.py "退票和改签" --candidates 12 --top-k 2 --reranker ./best
+```
+
+best 是 Reranker 训练模板导出的本地 BERT 目录。启用后先检索至多 --candidates 条，再按 rerank_score 降序保留 --top-k 条。score 仍为原检索分数，来源和偏移保持不变。可与 --vectors 同用。未设置 --reranker 时无需 PyTorch 和 Transformers。

@@ -15,6 +15,11 @@ class TestRag(unittest.TestCase):
         self.assertFalse(answer("unknown", [], model=lambda _: 1 / 0)["sources"])
         self.assertIn("[1]", answer("改期", docs.search("改期"))["answer"])
 
+    def test_no_candidates(self):
+        from rerank import rerank
+
+        self.assertEqual(rerank("query", [], None), [])
+
     def test_encoder(self):
         with tempfile.TemporaryDirectory() as d:
             file = Path(d) / "model.json"

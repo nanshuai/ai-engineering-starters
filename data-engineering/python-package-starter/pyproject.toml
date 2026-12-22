@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "example-text-cleaner"
+version = "0.1.0"
+description = "A small text normalization library and command-line tool"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+clean-text = "text_cleaner.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/text_cleaner"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/test_package.py", "/requirements.txt", "/README.md", "/pyproject.toml"]

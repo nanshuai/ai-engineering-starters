@@ -30,11 +30,20 @@ if __name__ == "__main__":
     p.add_argument("--docs", type=Path, default=Path("docs"))
     p.add_argument("--vectors", type=Path)
     p.add_argument("--top-k", type=int, default=3)
+    p.add_argument("--reranker", type=Path, help="Local single-score BERT model")
+    p.add_argument("--candidates", type=int, default=12)
     p.add_argument("--live", action="store_true")
     args = p.parse_args()
     if not args.docs.is_dir():
         p.error("Missing document directory")
     index = Index(chunks(args.docs), encoder(args.vectors) if args.vectors else None)
+    if args.top_k < 1 or (args.reranker and args.candidates < args.top_k):
+        p.error("Expected candidates >= top-k >= 1")
+    hits = index.search(args.query, args.candidates if args.reranker else args.top_k)
+    if args.reranker:
+        from rerank import rerank
+
+        hits = rerank(args.query, hits, args.reranker)[: args.top_k]
     model = None
     if args.live:
         from chat import complete
@@ -42,7 +51,7 @@ if __name__ == "__main__":
         model = complete
     print(
         json.dumps(
-            answer(args.query, index.search(args.query, args.top_k), model),
+            answer(args.query, hits, model),
             ensure_ascii=False,
             indent=2,
         )

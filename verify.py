@@ -61,11 +61,33 @@ def integration():
         if result["sources"][0]["source"] != "refund.md":
             raise AssertionError(result)
         print("Embedding -> RAG OK")
+        execute("reranker-training", "main.py", "--out", tmp / "rank")
+        reranked = json.loads(
+            execute(
+                "rag",
+                "main.py",
+                "退票和改签",
+                "--reranker",
+                tmp / "rank" / "best",
+                "--top-k",
+                "2",
+                "--vectors",
+                tmp / "embedding" / "vectors.json",
+            )
+        )
+        sources = reranked["sources"]
+        if (
+            len(sources) != 2
+            or len({s["source"] for s in sources}) != 2
+            or not sources[0]["rerank_score"] >= sources[1]["rerank_score"]
+        ):
+            raise AssertionError(reranked)
+        print("Embedding -> RAG -> Reranker OK")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("names", nargs="*", help="Run selected templates, defaults to all nine")
+    p.add_argument("names", nargs="*", help="Run selected templates, defaults to all templates")
     p.add_argument("--integration", action="store_true")
     args = p.parse_args()
     for name in args.names or sorted(TEMPLATES):

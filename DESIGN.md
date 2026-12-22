@@ -17,6 +17,9 @@
 | [Haystack BM25 检索器](https://docs.haystack.deepset.ai/docs/inmemorybm25retriever) | 先保留独立可测试的检索器，再按需启用向量和生成模型。检索结果携带原文位置。 |
 | [Promptfoo 断言](https://www.promptfoo.dev/docs/configuration/guide/) | 用例、提示词、执行与检查分别维护。候选总分不下降时也检查单个样例的回退。 |
 | [dlt 增量游标](https://dlthub.com/docs/general-usage/incremental/cursor) | 递增序号决定哪些事件需要处理，业务主键决定如何合并。水位与结果提交到同一事务。 |
+| [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk/tree/v1.x) | SDK 负责协议与参数校验，目录查询逻辑不依赖 MCP。测试用独立进程验证协议。 |
+| [Sentence Transformers 重排示例](https://sbert.net/examples/cross_encoder/training/rerankers/README.html) | 先召回再对查询和候选联合打分。模型输出一个相关度分数。训练使用正负例分差，评估按查询统计。 |
+| [PyPA sampleproject](https://github.com/pypa/sampleproject) 和 [PyPA 打包指南](https://packaging.python.org/en/latest/tutorials/packaging-projects/) | 库源码与仓库根目录分离，元数据和命令入口集中到 pyproject.toml。用构建产物复测，避免本地源码掩盖漏打包。 |
 
 ## 原有服务迁移
 
