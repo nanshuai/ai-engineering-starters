@@ -1,0 +1,6 @@
+name: starter
+metrics_port: 8082
+metrics_path: /metrics
+cache_ttl: 300
+max_rows: 128
+features: 2

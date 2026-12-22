@@ -1,0 +1,12 @@
+{
+  "baseline": {
+    "refund": "退票",
+    "change": "可以改签。",
+    "unknown": "其他"
+  },
+  "candidate": {
+    "refund": "退票",
+    "change": "改签",
+    "unknown": "其他"
+  }
+}

@@ -1,0 +1,138 @@
+dimensions:
+- ModelName
+- WorkerName
+- Level
+- DeviceId
+- Hostname
+ts_metrics:
+  counter:
+  - name: Requests2XX
+    unit: Count
+    dimensions:
+    - Level
+    - Hostname
+  - name: Requests4XX
+    unit: Count
+    dimensions:
+    - Level
+    - Hostname
+  - name: Requests5XX
+    unit: Count
+    dimensions:
+    - Level
+    - Hostname
+  - name: ts_inference_requests_total
+    unit: Count
+    dimensions:
+    - model_name
+    - model_version
+    - hostname
+  - name: ts_inference_latency_microseconds
+    unit: Microseconds
+    dimensions:
+    - model_name
+    - model_version
+    - hostname
+  - name: ts_queue_latency_microseconds
+    unit: Microseconds
+    dimensions:
+    - model_name
+    - model_version
+    - hostname
+  gauge:
+  - name: QueueTime
+    unit: Milliseconds
+    dimensions:
+    - Level
+    - Hostname
+  - name: WorkerThreadTime
+    unit: Milliseconds
+    dimensions:
+    - Level
+    - Hostname
+  - name: WorkerLoadTime
+    unit: Milliseconds
+    dimensions:
+    - WorkerName
+    - Level
+    - Hostname
+  - name: CPUUtilization
+    unit: Percent
+    dimensions:
+    - Level
+    - Hostname
+  - name: MemoryUsed
+    unit: Megabytes
+    dimensions:
+    - Level
+    - Hostname
+  - name: MemoryAvailable
+    unit: Megabytes
+    dimensions:
+    - Level
+    - Hostname
+  - name: MemoryUtilization
+    unit: Percent
+    dimensions:
+    - Level
+    - Hostname
+  - name: DiskUsage
+    unit: Gigabytes
+    dimensions:
+    - Level
+    - Hostname
+  - name: DiskUtilization
+    unit: Percent
+    dimensions:
+    - Level
+    - Hostname
+  - name: DiskAvailable
+    unit: Gigabytes
+    dimensions:
+    - Level
+    - Hostname
+  - name: GPUMemoryUtilization
+    unit: Percent
+    dimensions:
+    - Level
+    - DeviceId
+    - Hostname
+  - name: GPUMemoryUsed
+    unit: Megabytes
+    dimensions:
+    - Level
+    - DeviceId
+    - Hostname
+  - name: GPUUtilization
+    unit: Percent
+    dimensions:
+    - Level
+    - DeviceId
+    - Hostname
+model_metrics:
+  gauge:
+  - name: HandlerTime
+    unit: ms
+    dimensions:
+    - ModelName
+    - Level
+  - name: PredictionTime
+    unit: ms
+    dimensions:
+    - ModelName
+    - Level
+  - name: preprocessTime
+    unit: ms
+    dimensions:
+    - ModelName
+    - Level
+  - name: inferenceTime
+    unit: ms
+    dimensions:
+    - ModelName
+    - Level
+  - name: postprocessTime
+    unit: ms
+    dimensions:
+    - ModelName
+    - Level

@@ -1,0 +1,6 @@
+{"query":"怎么退票","positive":"退票申请与退款流程","negative":"航班改签须知"}
+{"query":"如何改期","positive":"航班改签须知","negative":"退票申请与退款流程"}
+{"query":"想带行李","positive":"行李托运规定","negative":"电子发票申请"}
+{"query":"开票报销","positive":"电子发票申请","negative":"行李托运规定"}
+{"query":"能带小狗吗","positive":"宠物运输服务","negative":"儿童购票须知"}
+{"query":"孩子怎么买票","positive":"儿童购票须知","negative":"宠物运输服务"}

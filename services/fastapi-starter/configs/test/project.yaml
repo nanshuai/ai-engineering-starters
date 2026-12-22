@@ -1,0 +1,7 @@
+name: starter
+prefix: /starter
+host: 127.0.0.1
+port: 8000
+origins: []
+heartbeat_seconds: 0
+require_key: false

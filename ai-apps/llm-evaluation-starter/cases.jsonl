@@ -1,0 +1,3 @@
+{"id":"refund","input":"我想退款","equals":"退票"}
+{"id":"change","input":"航班能改期吗","equals":"改签"}
+{"id":"unknown","input":"天气怎么样","contains":["其他"],"excludes":["退票","改签"]}
